@@ -1,6 +1,6 @@
 import raw from '@/data/catalog-extended.generated.json';
 import { skillName } from '@/data/skills';
-import { CAREER_GOALS } from '@/data/careers';
+import { deriveCareerTags } from './career-tags';
 import type {
   LearningResource,
   ResourceAccess,
@@ -66,33 +66,6 @@ const file = raw as unknown as ExtendedFile;
 /** Tier by resource id, for ranking and for the catalog's own rows. */
 const TIERS = new Map<string, QualityTier>();
 
-/**
- * A course is tagged for a role when it teaches enough of what that role asks
- * for to be worth surfacing there. Two required skills, or one that the role
- * weights heavily, is the threshold: below that it is a coincidence rather than
- * a match, and tagging it would fill a role's row with near misses.
- */
-function deriveCareerTags(skills: readonly string[]): string[] {
-  const taught = new Set(skills);
-  const tags: string[] = [];
-
-  for (const career of CAREER_GOALS) {
-    let matched = 0;
-    let heavy = false;
-    for (const req of career.skills) {
-      if (!taught.has(req.skillId)) continue;
-      matched++;
-      if (req.required && req.weight >= 0.7) heavy = true;
-    }
-    if (matched >= 2 || heavy) tags.push(career.id);
-  }
-  return tags;
-}
-
-/**
- * Descriptions are generated, not stored. The dataset has none, and naming the
- * actual skills is more useful to a learner than marketing copy would be.
- */
 function describe(row: ExtendedRow): string {
   const named = row.skills.slice(0, 4).map(skillName);
   const who = row.instructor ? ` Taught by ${row.instructor.split(',')[0].trim()}.` : '';

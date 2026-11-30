@@ -201,7 +201,7 @@ lib/
 data/            skills, careers, resources, projects, demo
                  catalog.generated.json     ← built by the ingest script
                  embeddings.generated.json  ← built by the embeddings script
-tests/           207 tests
+tests/           267 tests
 scripts/         verify-resources, make-test-pdf, ingest-coursera,
                  build-embeddings
 ```
@@ -398,10 +398,12 @@ minutes are clamped to 4 hours so a replayed request cannot inflate totals.
 | | Count | Notes |
 | --- | --- | --- |
 | Canonical skills | 115 | With alias normalisation (`ML` → `Machine Learning`) |
-| Career goals | 32 | Across 9 fields, each with weighted skill requirements |
+| Career goals | 51 | Across 13 fields, each with weighted skill requirements. New-age roles only, see below |
 | Curated resources | 116 | **All free**, links verified, real prerequisites |
 | Imported courses | 2,315 | From your Coursera datasets, 546 with cover images |
-| Project templates | 31 | Prerequisite-gated, with stated portfolio outcomes |
+| Project templates | 40 | Prerequisite-gated, with stated portfolio outcomes |
+| Roles with average and median pay | 25 | One publisher per role, sample size shown, 20 profiles minimum |
+| Roles with published demand evidence | 23 | LinkedIn Jobs on the Rise 2026 India, WEF Future of Jobs 2025, Naukri JobSpeak |
 
 Sources: official documentation (42), NPTEL (9), Kaggle, Google, Hugging Face,
 freeCodeCamp, MIT/Stanford/Harvard, OWASP, W3C, open textbooks and others. No
@@ -416,6 +418,55 @@ npm run verify:resources
 #   BLOCKED     7   (reachable, rejects non-browser clients)
 #   DEAD        0
 ```
+
+---
+
+## New-age careers, demand and earnings
+
+The career list was cut to roles that are growing. 35 traditional roles were
+retired (historian, music producer, HR manager, journalist and others) and 13
+were added: AI Agent Engineer, Prompt Engineer, LLMOps Engineer, RAG & AI Search
+Engineer, AI Evaluation & Safety Engineer, Analytics Engineer, AI Product
+Manager, AI Solutions Architect, Cloud Security Engineer, Platform Engineer,
+Edge AI Engineer, Autonomous Systems Engineer and AR/VR (XR) Developer. Every
+new role is built from skills the catalog already teaches, so each one has
+courses and at least one project behind it. A stored plan that points at a
+retired role is read as no plan, and the learner is taken back to choose a goal
+with their profile intact.
+
+### Career matching
+
+`lib/career/match.ts` answers the question before "what should I learn next":
+which goal. For every role it combines three signals, and the onboarding career
+step shows the top three with their bars:
+
+```
+match = 0.60·fit + 0.25·demand + 0.15·earnings
+```
+
+- **fit**, share of the role's required skill level the profile already
+  evidences, capped per skill so excess Python cannot stand in for missing Deep
+  Learning.
+- **demand**, from `data/market.ts`: each role is tied to a line in a report
+  that was opened and read. Independent reports combine with the same noisy-OR
+  as skill evidence. A role no report names gets zero, not an assumed value.
+- **earnings**, the role's median pay placed between the lowest and highest
+  medians on file. A role with no pay page is ranked on the other two alone.
+
+The nine resource-ranking weights are unchanged. Demand and pay are the same for
+every course under a role, so they cannot reorder courses; they can only inform
+which role to pick.
+
+### Average and median earnings
+
+`data/earnings.ts` holds an average and a median for 25 roles, both read from
+the same 6figr page (self-reported pay, India), with the number of salary
+profiles behind them. Nothing is computed or converted, a page with fewer than
+20 profiles is not used, and a role with no usable page shows nothing. The
+figures are what a role pays today. They are not a forecast for a learner, and
+the UI does not phrase them as one.
+
+The skill embeddings were not rebuilt for this change, since no skill was added.
 
 ---
 

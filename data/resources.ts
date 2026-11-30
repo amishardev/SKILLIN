@@ -998,7 +998,7 @@ export const RESOURCES: LearningResource[] = [
     description: 'Free courses on clear technical prose: word choice, sentence structure, document organisation and editing.',
     type: 'course', level: 'beginner', estimatedHours: 8,
     skills: ['technical-writing'], prerequisites: [],
-    careerTags: ['technical-writer', 'product-manager', 'software-engineer'],
+    careerTags: ['product-manager', 'software-engineer'],
   }),
   r({
     id: 'write-the-docs', title: 'Write the Docs Documentation Guide', provider: 'Write the Docs',
@@ -1006,7 +1006,7 @@ export const RESOURCES: LearningResource[] = [
     description: 'Community guide to documentation practice, style, structure, docs-as-code and information architecture.',
     type: 'documentation', level: 'intermediate', estimatedHours: 10,
     skills: ['technical-writing', 'git'], prerequisites: [],
-    careerTags: ['technical-writer'],
+    careerTags: ['product-manager', 'prompt-engineer'],
   }),
   r({
     id: 'reforge-pm-free', title: 'Product Management Fundamentals', provider: 'Atlassian',

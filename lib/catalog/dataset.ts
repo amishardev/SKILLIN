@@ -1,4 +1,6 @@
 import raw from '@/data/catalog.generated.json';
+import { CAREER_MAP } from '@/data/careers';
+import { closestCareer, deriveCareerTags } from './career-tags';
 import { skillName } from '@/data/skills';
 import type {
   LearningResource,
@@ -65,6 +67,32 @@ function describe(title: string, provider: string, skills: string[]): string {
   return `${provider} course covering ${list}.`;
 }
 
+/**
+ * Career tags for an imported row.
+ *
+ * The file stores the tags the ingest assigned, against the career list as it
+ * stood that day. Careers have since been retired and added, and the source
+ * CSVs are not in the repository to re-ingest from. So: tags for retired roles
+ * are dropped, roles the ingest never saw are tagged from the row's skills by
+ * the same rule the extended tier uses, and tags for roles that existed then
+ * are left exactly as ingested so their rankings do not move.
+ */
+let unseenByIngest: Set<string> | null = null;
+
+function careerTagsFor(row: { s: string[]; c: string[] }): string[] {
+  if (!unseenByIngest) {
+    const seen = new Set(file.rows.flatMap((r) => r.c));
+    unseenByIngest = new Set([...CAREER_MAP.keys()].filter((id) => !seen.has(id)));
+  }
+  const tags = row.c.filter((id) => CAREER_MAP.has(id));
+  for (const id of deriveCareerTags(row.s, unseenByIngest)) tags.push(id);
+  if (tags.length === 0) {
+    const closest = closestCareer(row.s);
+    if (closest) tags.push(closest);
+  }
+  return tags;
+}
+
 let decoded: LearningResource[] | null = null;
 
 /** The imported dataset as ordinary LearningResource records. */
@@ -88,7 +116,7 @@ export function datasetResources(): LearningResource[] {
       estimatedHours: row.h,
       skills,
       prerequisites: [],
-      careerTags: row.c,
+      careerTags: careerTagsFor(row),
       projectBased: file.types[row.y] === 'project',
       language: 'English',
       access: (file.access[row.a] ?? 'paid') as ResourceAccess,

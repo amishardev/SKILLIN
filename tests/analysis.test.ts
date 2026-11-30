@@ -122,7 +122,7 @@ describe('analysis handles sparse profiles', () => {
  * entirely: projects and experience were raw totals. While every career here
  * was technical that was roughly defensible, since any engineering work was at
  * least weak evidence for any engineering role. Across four domains it was not:
- * this profile, a data scientist, scored 26% ready for Music Producer on the
+ * this profile, a data scientist, scored 26% ready for Music Producer (a role since retired) on the
  * strength of two web projects and ten months at a software job.
  */
 describe('readiness corroboration is weighed against the goal', () => {
@@ -136,7 +136,7 @@ describe('readiness corroboration is weighed against the goal', () => {
   });
 
   it('credits none of it toward a role it has nothing to do with', () => {
-    for (const id of ['music-producer', 'photographer', 'historian']) {
+    for (const id of ['motion-designer', 'content-creator', 'xr-developer']) {
       const far = readinessFor(id);
       expect(far.components.projects, id).toBe(0);
       expect(far.components.experience, id).toBe(0);
@@ -145,6 +145,6 @@ describe('readiness corroboration is weighed against the goal', () => {
 
   it('ranks the learner far higher on their own field than on a distant one', () => {
     expect(readinessFor('data-scientist').overall)
-      .toBeGreaterThan(readinessFor('music-producer').overall + 0.5);
+      .toBeGreaterThan(readinessFor('motion-designer').overall + 0.5);
   });
 });
