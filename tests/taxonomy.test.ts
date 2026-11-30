@@ -55,13 +55,37 @@ describe('career taxonomy', () => {
     expect(new Set(CAREER_GOALS.map((c) => c.id)).size).toBe(CAREER_GOALS.length);
   });
 
-  it('declares a credential wherever the field is licence gated', () => {
-    // Roles that no amount of online study qualifies someone for must say so.
-    const gated = ['psychology-researcher', 'historian', 'philosopher', 'art-historian'];
-    for (const id of gated) {
-      const career = CAREER_GOALS.find((c) => c.id === id);
-      expect(career, id).toBeDefined();
-      expect(career!.credential, id).toBeTruthy();
+  it('states a credential in full wherever a role declares one', () => {
+    // The licence gated roles (psychology, history, philosophy) were retired
+    // with the traditional professions. The field stays, so a gated role added
+    // later still has to say what gates it rather than carry an empty marker.
+    for (const career of CAREER_GOALS) {
+      if (career.credential === undefined) continue;
+      expect(career.credential.trim().length, career.id).toBeGreaterThan(10);
+    }
+  });
+
+  it('carries the new-age roles and none of the retired ones', () => {
+    const ids = new Set(CAREER_GOALS.map((c) => c.id));
+    for (const id of [
+      'ai-agent-engineer', 'prompt-engineer', 'llmops-engineer', 'rag-engineer',
+      'ai-evaluation-engineer', 'analytics-engineer', 'ai-product-manager',
+      'ai-solutions-architect', 'cloud-security-engineer', 'platform-engineer',
+      'edge-ai-engineer', 'autonomous-systems-engineer', 'xr-developer',
+    ]) {
+      expect(ids.has(id), id).toBe(true);
+    }
+    for (const id of ['historian', 'music-producer', 'hr-manager', 'journalist', 'financial-analyst']) {
+      expect(ids.has(id), id).toBe(false);
+    }
+  });
+
+  it('leaves no category or group empty', () => {
+    for (const category of CAREER_CATEGORIES) {
+      expect(CAREER_GOALS.some((c) => c.category === category.id), category.id).toBe(true);
+    }
+    for (const group of CAREER_GROUPS) {
+      expect(CAREER_CATEGORIES.some((c) => c.group === group.id), group.id).toBe(true);
     }
   });
 });
@@ -194,8 +218,8 @@ describe('catalog can serve the careers it offers', () => {
 
   it('covers the flagship roles well', () => {
     for (const id of [
-      'ai-engineer', 'product-manager', 'marketing-manager',
-      'business-analyst', 'financial-analyst', 'hr-manager', 'ux-ui-designer',
+      'ai-engineer', 'product-manager', 'ai-agent-engineer', 'rag-engineer',
+      'llmops-engineer', 'analytics-engineer', 'cloud-security-engineer', 'ux-ui-designer',
     ]) {
       expect(coverage(id), id).toBeGreaterThanOrEqual(0.7);
     }
