@@ -23,6 +23,7 @@ import {
   StorageUnavailableError,
 } from '@/lib/firebase/firestore';
 import { analyze, type Analysis } from '@/lib/analysis';
+import { getCareer } from '@/data/careers';
 import type { CareerPlan, LearningStreak, StudentProfile, UserProgress } from '@/types';
 
 /**
@@ -108,6 +109,18 @@ export interface RecordActivityResult {
 
 const SessionContext = createContext<SessionState | null>(null);
 
+/**
+ * A stored plan whose goal no longer exists is treated as no plan.
+ *
+ * Roles are retired from the career list from time to time. A plan saved
+ * against one would make the analysis throw on every page. With the plan read
+ * as absent, the learner keeps their confirmed profile and is taken back to
+ * choose a goal, which is the one thing that actually needs redoing.
+ */
+function livePlan(plan: CareerPlan | null): CareerPlan | null {
+  return plan && getCareer(plan.careerGoalId) ? plan : null;
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [authReady, setAuthReady] = useState(false);
   const [dataReady, setDataReady] = useState(false);
@@ -169,7 +182,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         loadSavedResourceIds(uid),
       ]);
       setProfileState(remoteProfile);
-      setPlanState(remotePlan);
+      setPlanState(livePlan(remotePlan));
       setSavedIds(saved);
     } catch (err) {
       if (err instanceof StorageUnavailableError) {
@@ -177,7 +190,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         // Fall back to whatever this browser already holds so the learner
         // is not staring at an empty app.
         setProfileState(readLocal<StudentProfile>(PROFILE_KEY));
-        setPlanState(readLocal<CareerPlan>(PLAN_KEY));
+        setPlanState(livePlan(readLocal<CareerPlan>(PLAN_KEY)));
         setSavedIds(readLocal<string[]>(SAVED_KEY) ?? []);
       } else {
         /*

@@ -184,6 +184,7 @@ export default function OnboardingPage() {
 
             {stage === 'career' ? (
               <CareerStep
+                profile={draft}
                 selected={careerId}
                 onSelect={setCareerId}
                 onContinue={() => setStage('pace')}

@@ -162,7 +162,7 @@ export default function LearnPage() {
               <Select
                 label="Field"
                 value={String(filters.group ?? 'all')}
-                options={['all', 'technology', 'business', 'creative', 'humanities']}
+                options={['all', 'technology', 'business', 'creative']}
                 onChange={(v) =>
                   setFilters((f) => ({ ...f, group: v as CatalogFilters['group'] }))
                 }
