@@ -127,3 +127,16 @@ export function demandScore(careerId: string): number {
 export function leadSignal(careerId: string): DemandSignal | undefined {
   return [...demandSignals(careerId)].sort((a, b) => signalStrength(b) - signalStrength(a))[0];
 }
+
+/**
+ * Whether a role earns the "In demand" mark.
+ *
+ * The mark used to follow a hand-set label on the role. It now follows the
+ * evidence: a ranked title in a fastest-growing list, or two reports agreeing.
+ * A category-level hiring figure alone is not enough.
+ */
+export const IN_DEMAND_THRESHOLD = 0.7;
+
+export function isInDemand(careerId: string): boolean {
+  return demandScore(careerId) >= IN_DEMAND_THRESHOLD;
+}

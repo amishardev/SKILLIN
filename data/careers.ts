@@ -715,7 +715,7 @@ export const CAREER_GOALS: CareerGoal[] = [
     title: 'AI Agent Engineer',
     category: 'ai-ml-data',
     description: 'Build agents that plan, call tools and finish multi-step work on their own, with evaluation and guardrails that keep them reliable.',
-    demand: 'extreme',
+    demand: 'very-high',
     typicalRamp: '6-12 months',
     foundations: ['python'],
     skills: [
@@ -730,7 +730,7 @@ export const CAREER_GOALS: CareerGoal[] = [
     title: 'Prompt Engineer',
     category: 'ai-ml-data',
     description: 'Design, test and version the prompts and context that make a language model behave predictably inside a product.',
-    demand: 'very-high',
+    demand: 'extreme',
     typicalRamp: '3-6 months',
     foundations: ['python'],
     skills: [

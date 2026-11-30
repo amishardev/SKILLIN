@@ -13,7 +13,7 @@ import { Bar, Chip } from '@/components/ui/primitives';
 import OnboardingContinue from './OnboardingContinue';
 import { roleSalary } from '@/data/salaries';
 import { EARNINGS_BASIS, EARNINGS_SOURCE, roleEarnings } from '@/data/earnings';
-import { DEMAND_SOURCES, leadSignal, type DemandSignal } from '@/data/market';
+import { DEMAND_SOURCES, isInDemand, leadSignal, type DemandSignal } from '@/data/market';
 import { suggestCareers, type CareerMatch } from '@/lib/career/match';
 import type { StudentProfile } from '@/types';
 
@@ -199,7 +199,7 @@ function CareerCard({
     >
       <div className="spread" style={{ alignItems: 'flex-start', marginBottom: 8 }}>
         <h3 className="title-sm">{career.title}</h3>
-        {career.demand === 'extreme' ? <Chip tone="accent">In demand</Chip> : null}
+        {isInDemand(career.id) ? <Chip tone="accent">In demand</Chip> : null}
       </div>
       <p className="body" style={{ marginBottom: 14, fontSize: '0.875rem' }}>
         {career.description}

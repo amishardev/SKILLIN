@@ -13,6 +13,8 @@ import {
 import CategoryFilter from '@/components/career/CategoryFilter';
 import { skillName, skillShortName } from '@/data/skills';
 import { fullCatalog } from '@/lib/catalog';
+import { EARNINGS_SOURCE, roleEarnings } from '@/data/earnings';
+import { isInDemand } from '@/data/market';
 import { LogoLockup } from '@/components/brand/Logo';
 
 /**
@@ -158,6 +160,7 @@ export default function GoalsPage() {
                   {grouped.get(cat.id)!.map((career) => {
                     const isCurrent = plan?.careerGoalId === career.id;
                     const required = career.skills.filter((s) => s.required);
+                    const earnings = roleEarnings(career.id);
 
                     return (
                       <article
@@ -175,7 +178,7 @@ export default function GoalsPage() {
                             <span className="lp-tag" style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}>
                               Your goal
                             </span>
-                          ) : career.demand === 'extreme' ? (
+                          ) : isInDemand(career.id) ? (
                             <span className="lp-tag">In demand</span>
                           ) : null}
                         </div>
@@ -216,6 +219,26 @@ export default function GoalsPage() {
                           <span>{career.typicalRamp}</span>
                           <span>{(coverage.get(career.id) ?? 0).toLocaleString()} resources</span>
                         </dl>
+
+                        {/*
+                          Pay belongs where a goal is chosen, and this page is
+                          the other place that happens. Average and median from
+                          one publisher, as market figures for the role today.
+                        */}
+                        {earnings ? (
+                          <p
+                            style={{
+                              margin: '0 0 16px',
+                              fontSize: '0.8125rem',
+                              color: isCurrent ? '#C9C6BA' : '#3F3D37',
+                            }}
+                          >
+                            Average {'\u20b9'}{earnings.averageLpa.toFixed(1)} LPA, median {'\u20b9'}{earnings.medianLpa.toFixed(1)} LPA
+                            <span style={{ color: isCurrent ? '#9C9A92' : '#6B675C' }}>
+                              {' '}({EARNINGS_SOURCE}, self-reported, {earnings.profiles.toLocaleString('en-IN')} profiles)
+                            </span>
+                          </p>
+                        ) : null}
 
                         <button
                           type="button"

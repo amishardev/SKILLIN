@@ -8,7 +8,9 @@ import {
   CAREER_MATCH_WEIGHTS, MIN_FIT_FOR_MATCH, careerFit, matchCareer, rankCareers, suggestCareers,
 } from '@/lib/career/match';
 import { buildStudentSkills, toVector } from '@/lib/skills/vector';
-import { demoProfile } from './fixtures/sample-profile';
+import { analyze } from '@/lib/analysis';
+import { isInDemand } from '@/data/market';
+import { demoProfile, DEMO_PLAN } from './fixtures/sample-profile';
 
 const vector = toVector(buildStudentSkills(demoProfile()));
 
@@ -142,5 +144,46 @@ describe('career matching', () => {
 
   it('covers every career', () => {
     expect(rankCareers(vector).length).toBe(CAREER_GOALS.length);
+  });
+});
+
+describe('every career is usable end to end', () => {
+  const run = (careerGoalId: string) =>
+    analyze({ profile: demoProfile(), plan: { ...DEMO_PLAN, careerGoalId } });
+
+  it('analyses without throwing and produces a roadmap', () => {
+    for (const career of CAREER_GOALS) {
+      const analysis = run(career.id);
+      expect(analysis.ranked.length, career.id).toBeGreaterThan(0);
+      expect(analysis.roadmap.milestones.length, career.id).toBeGreaterThan(0);
+    }
+  });
+
+  /*
+   * The new roles were added after the curated resources were tagged, so none
+   * of those resources names them. They must still lead on merit, because a
+   * new role whose first screen is a list of search links is not a usable role.
+   */
+  it('leads the new AI roles with curated, directly linked resources', () => {
+    for (const id of ['ai-agent-engineer', 'rag-engineer', 'prompt-engineer', 'llmops-engineer']) {
+      const top = run(id).ranked.slice(0, 3);
+      for (const entry of top) expect(entry.resource.linkKind, `${id} ${entry.resource.id}`).toBe('direct');
+    }
+  });
+
+  it('leaves the resource ranking for an existing role untouched', () => {
+    const top = run('ai-engineer').ranked[0];
+    expect(top.resource.id).toBe('openai-cookbook');
+    expect(top.score.total).toBeCloseTo(0.4243, 4);
+  });
+});
+
+describe('the in demand mark', () => {
+  it('follows the evidence, not a hand set label', () => {
+    expect(isInDemand('prompt-engineer')).toBe(true);
+    expect(isInDemand('ai-engineer')).toBe(true);
+    // A category level hiring figure alone does not earn the mark.
+    expect(isInDemand('ai-agent-engineer')).toBe(false);
+    expect(isInDemand('xr-developer')).toBe(false);
   });
 });

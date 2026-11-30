@@ -56,7 +56,7 @@ const row = (
 
 const ROWS: RoleEarnings[] = [
   // AI, ML and data
-  row('ai-engineer', 37.5, 27.5, 2873, 'ai-engineer'),
+  row('ai-engineer', 37.5, 27.5, 2873, 'ai-engineer', 'AI Engineer, includes ML Engineer titles'),
   row('generative-ai-engineer', 18.0, 12.4, 26, 'generative-ai-engineer'),
   row('ml-engineer', 39.0, 28.8, 2538, 'machine-learning-engineer'),
   row('data-scientist', 33.2, 26.5, 5456, 'data-scientist'),
@@ -73,7 +73,7 @@ const ROWS: RoleEarnings[] = [
   row('devops-engineer', 24.9, 18.7, 3437, 'devops-engineer'),
   row('cloud-engineer', 22.4, 17.2, 543, 'cloud-engineer'),
   row('sre', 31.9, 24.8, 844, 'site-reliability-engineer'),
-  row('platform-engineer', 25.6, 21.9, 174, 'platform-engineer'),
+  row('platform-engineer', 24.9, 21.6, 173, 'platform-engineer', 'Platform Engineer, includes DevOps and data platform titles'),
   // Security
   row('cybersecurity-engineer', 32.5, 24.1, 1176, 'security-engineer', 'Security Engineer'),
   row('security-analyst', 9.3, 7.4, 129, 'soc-analyst', 'SOC Analyst'),
