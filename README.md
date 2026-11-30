@@ -201,7 +201,7 @@ lib/
 data/            skills, careers, resources, projects, demo
                  catalog.generated.json     ← built by the ingest script
                  embeddings.generated.json  ← built by the embeddings script
-tests/           263 tests
+tests/           267 tests
 scripts/         verify-resources, make-test-pdf, ingest-coursera,
                  build-embeddings
 ```
